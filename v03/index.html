@@ -25,6 +25,7 @@ canvas:active{cursor:grabbing}
 .knob.drag .ind{fill:#7fe0a0;filter:drop-shadow(0 0 5px rgba(127,224,160,.95))}
 .lbl{font-size:11px;font-weight:300;letter-spacing:.14em;text-transform:uppercase;color:var(--fg);transition:color .3s}
 .kcol.on .lbl{color:var(--ac)}
+.kcol .knob,.kcol .lbl{transition:opacity .3s}.kcol.tap:not(.on) .knob{opacity:.42}.kcol.tap:not(.on) .ind{opacity:0}.kcol.tap:not(.on) .lbl{opacity:.6}.kcol.tap:not(.on) .sub{font-size:9px;letter-spacing:.08em;opacity:.8}
 .knob .g{transform-origin:50px 50px;transition:transform .22s ease-out}
 .knob.drag .g{transition:none}
 .knob .dot{fill:rgba(255,255,255,.55);transition:fill .2s}
@@ -160,7 +161,7 @@ function apply(){
  mat.uniforms.uArea.value=1;
  speed=1;mat.uniforms.uHR.value=KN[2].v*.4*BH;}
 const pt=(a,r)=>[50+r*Math.sin(a*Math.PI/180),50-r*Math.cos(a*Math.PI/180)];
-const refreshOn=()=>KN.forEach((k,i)=>{const on=(i===1&&mode===1)||(i===2&&mode===2);k.el.classList.toggle('on',on);k.kn.classList.toggle('on',on);});
+const refreshOn=()=>KN.forEach((k,i)=>{const on=(i===1&&mode===1)||(i===2&&mode===2);k.el.classList.toggle('on',on);k.kn.classList.toggle('on',on);k.upd&&k.upd();});
 KN.forEach(k=>{
  const ring=k.type==='ring';
  let deco;
@@ -168,12 +169,13 @@ KN.forEach(k=>{
  else{const [x0,y0]=pt(-90,44),[x1,y1]=pt(90,44);
   deco=`<path class="trk" d="M${x0} ${y0}A44 44 0 0 1 ${x1} ${y1}"/><line x1="50" y1="3" x2="50" y2="9" stroke="rgba(255,255,255,.5)" stroke-width="1"/><circle cx="${x0}" cy="${y0}" r="2" fill="${k.e[0]||'rgba(255,255,255,.55)'}"/><circle cx="${x1}" cy="${y1}" r="2" fill="${k.e[1]||'rgba(255,255,255,.55)'}"/>`;}
  const el=document.createElement('div');el.className='kcol';
- el.innerHTML=`<div class="knob"><svg viewBox="0 0 100 100">${deco}<circle class="body" cx="50" cy="50" r="33"/><g class="g"><circle class="ind" cx="50" cy="23" r="3"/></g></svg></div><div class="lbl">${k.name}</div>${ring?'<div class="sub"></div>':''}`;
+ el.innerHTML=`<div class="knob"><svg viewBox="0 0 100 100">${deco}<circle class="body" cx="50" cy="50" r="33"/><g class="g"><circle class="ind" cx="50" cy="23" r="3"/></g></svg></div><div class="lbl">${k.name}</div>${ring||k.tap?'<div class="sub"></div>':''}`;if(k.tap)el.classList.add('tap');
  $('cols').appendChild(el);
  k.el=el;k.kn=el.querySelector('.knob');
  const g=el.querySelector('.g'),ind=el.querySelector('.ind'),sub=el.querySelector('.sub');
  const show=()=>{g.style.transform=`rotate(${ring?k.ang:(k.v-.5)*180}deg)`;};
- const mark=()=>{if(!ring)return;el.querySelectorAll('.dot').forEach(d=>d.classList.toggle('sel',+d.dataset.i===k.idx));sub.textContent='0'+(k.idx+1)+' \u00b7 '+OPTS[k.idx];};
+ const mark=()=>{if(!ring)return;el.querySelectorAll('.dot').forEach(d=>d.classList.toggle('sel',+d.dataset.i===k.idx));updSub();};
+ const updSub=()=>{if(!sub)return;const on=el.classList.contains('on');sub.textContent=!k.tap?'':on?(ring?'0'+(k.idx+1)+' \u00b7 '+OPTS[k.idx]:'Aktiv'):'Tippen zum Aktivieren';};k.upd=updSub;updSub();
  show();mark();
  let pa=null,sx=0,sy=0,st=0;
  const ang=e=>{const r=k.kn.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2));};
