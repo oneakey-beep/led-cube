@@ -78,7 +78,7 @@ void main(){
  vec3 P0=position;vec3 p=position;
  float t=uTime;float gk=h(P0.xz*7.7+P0.y*3.3+9.1);float id=h(p.xz*7.3);float vs=0.;vec3 cs=vec3(0.);
  {float lid=h(p.xz*7.3+p.y*17.3);float ph=h(p.zx*3.1+p.y*9.7);
-  float v=pow(.5+.5*sin(t*(.6+ph*.5)+ph*60.),6.)*step(.949,lid)*uW.x;vs+=v;cs+=col(ph)*v;}
+  float v=pow(.5+.5*sin(t*(.22+ph*.2)+ph*60.),3.)*step(.949,lid)*uW.x;vs+=v;cs+=col(ph)*v;}
  {float d=1.-p.y/${fH};float R=.2+.7*d;float ph=13.*(d-.2*t);float v=0.;
   for(int s=0;s<2;s++){float a=ph+float(s)*3.14159;float dd=length(vec2(p.x-R*cos(a),p.z-R*sin(a)*.55));v=max(v,smoothstep(.15,.05,dd));}
   float bead=.6+.4*step(.35,fract(d*28.-t*2.5));float br=smoothstep(.5,1.,d);
