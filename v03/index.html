@@ -69,7 +69,7 @@ blk.visible=false;scene.add(blk);
 function updBlk(){blk.visible=!imgOn;}
 
 const vs=`
-uniform float uTime,uSize,uScale,uSign,uArea,uFade,uRingR,uRingA,uH,uHR,uBase;uniform vec4 uW;varying vec3 vCol;
+uniform float uTM,uTime,uSize,uScale,uSign,uArea,uFade,uRingR,uRingA,uH,uHR,uBase;uniform vec4 uW;varying vec3 vCol;
 vec3 col(float k){return vec3(1.,.80,.36);}
 float sq(float x){return x*x;}
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
@@ -92,11 +92,11 @@ void main(){
    float u=(f-.818)/.182;
    if(u>0.){float h2=h(p.xz*5.1+float(n)*3.3);float yb=(.15+.25*h2)*4.*u*(1.-u);v+=(exp(-u*6.)*step(p.y,.09)*1.5+exp(-sq((p.y-yb)/.04))*(1.-u)*.9)*ons;}}
   v*=cm;vs+=v;cs+=col(.4)*v;}
- {float y1=p.y/${fH};float xc=.14*sin(y1*5.-t*.9)+.05*sin(y1*13.+t*1.7);
+ {float y1=p.y/${fH};float xc=.14*sin(y1*5.-uTM*.9)+.05*sin(y1*13.+uTM*1.7);
   float inS=smoothstep(.12,.05,abs(p.x-xc))*step(abs(p.z),.08);
-  float ff=fract(y1*9.+t*5.4+.35*sin(y1*3.));float bead=ff<.16?1.:exp(-(ff-.16)*12.)*.45;
-  float xc0=.14*sin(-t*.9)+.05*sin(t*1.7);float rs=length(vec2(p.x-xc0,p.z));
-  float sp=step(.9,h(p.xz*9.+p.y*13.+floor(t*8.)))*smoothstep(.55,.05,rs)*smoothstep(.5,.0,p.y)*.9+step(.5,h(p.xz*3.+floor(t*5.4)))*smoothstep(.2,.0,rs)*step(p.y,.08)*1.2;
+  float ff=fract(y1*9.+uTM*5.4+.35*sin(y1*3.));float bead=ff<.16?1.:exp(-(ff-.16)*12.)*.45;
+  float xc0=.14*sin(-uTM*.9)+.05*sin(uTM*1.7);float rs=length(vec2(p.x-xc0,p.z));
+  float sp=step(.9,h(p.xz*9.+p.y*13.+floor(uTM*8.)))*smoothstep(.55,.05,rs)*smoothstep(.5,.0,p.y)*.9+step(.5,h(p.xz*3.+floor(uTM*5.4)))*smoothstep(.2,.0,rs)*step(p.y,.08)*1.2;
   float v=(inS*bead+sp)*step(gk,uW.w);vs+=v;cs+=col(.6)*v;}
  {float rr=length(vec2(p.x,p.y-${fH}*.5));
   float R=max(uHR,.1);
@@ -118,7 +118,7 @@ void main(){
  gl_Position=projectionMatrix*mv;}`;
 const fs=`varying vec3 vCol;void main(){vec2 q=abs(gl_PointCoord-.5)-vec2(.5,.5)+.12;float sd=length(max(q,0.))+min(max(q.x,q.y),0.)-.12;float a=1.-smoothstep(-.06,.06,sd);if(a<.01)discard;vec3 c=vCol*1.1*a;gl_FragColor=vec4(c,min(1.,max(c.r,max(c.g,c.b))));}`;
 const mat=new THREE.ShaderMaterial({vertexShader:vs,fragmentShader:fs,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneFactor,
- uniforms:{uBase:{value:0},uTime:{value:0},uSize:{value:.02},uScale:{value:600},uSign:{value:0},uArea:{value:.5},uFade:{value:1},uRingR:{value:0},uRingA:{value:0},uH:{value:0},uHR:{value:.4},uW:{value:new THREE.Vector4(1,0,0,0)}}});
+ uniforms:{uTM:{value:0},uBase:{value:0},uTime:{value:0},uSize:{value:.02},uScale:{value:600},uSign:{value:0},uArea:{value:.5},uFade:{value:1},uRingR:{value:0},uRingA:{value:0},uH:{value:0},uHR:{value:.4},uW:{value:new THREE.Vector4(1,0,0,0)}}});
 
 (function build(){
   const sx=(BW-.56)/(NX-1),sz=BD/NZ,pos=[],ln=[];
@@ -143,7 +143,7 @@ const mat=new THREE.ShaderMaterial({vertexShader:vs,fragmentShader:fs,transparen
 })();
 
 // Zustand: 0 = Idle (Funkeln), 1 = Wellen, 2 = Regen, 3 = Tropfen
-let mode=0,last=performance.now(),speed=1,T=0;let AA=0,AH=0,G=1,idleOn=true,ringT0=-1,ringDir=1;const Wm=[1,0,0];
+let TM=0;let mode=0,last=performance.now(),speed=1,T=0;let AA=0,AH=0,G=1,idleOn=true,ringT0=-1,ringDir=1;const Wm=[1,0,0];
 const touch=()=>{last=performance.now();};
 ctl.addEventListener('start',touch);ctl.addEventListener('end',touch);
 const $=id=>document.getElementById(id);
@@ -223,7 +223,7 @@ let prev=performance.now();
   mat.uniforms.uW.value.set(Math.max(0,1-AA-AH)*G,AA*Wm[0],AA*Wm[1],AA*Wm[2]);mat.uniforms.uH.value=AH;
   {const u=ringT0<0?2:(now-ringT0)/2000;const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x);};
    const uf=ringDir>0?u:1-u;mat.uniforms.uRingR.value=uf*2.3;mat.uniforms.uRingA.value=u>1?0:sm(0,.06,uf)*(1-sm(.7,1,uf));}
-  T+=dt*speed;mat.uniforms.uTime.value=T;
+  T+=dt*speed;mat.uniforms.uTime.value=T;TM+=dt*speed*(.25+.75*Math.min(1,Wm[2]));mat.uniforms.uTM.value=TM;
   ctl.update();renderer.render(scene,cam);})(performance.now());
 </script>
 </body>
