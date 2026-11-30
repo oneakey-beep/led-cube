@@ -87,11 +87,11 @@ void main(){
   v=(v*bead*drop+spray)*step(gk,uW.y);vs+=v;cs+=col(.5)*v;}
  {float v=0.;float edge=${fH}*(1.-smoothstep(0.,.6,uW.z))-.35*p.x*p.x;float cm=1.-smoothstep(1.,1.2,abs(p.x));
   for(int n=0;n<6;n++){float r=h(p.xz*7.3+float(n)*5.7);float sp=.3+.2*h(p.xz*3.9+float(n)*2.3);
-   float ons=step(.47,h(p.xz*4.3+float(n)*8.1));float f=fract(t*sp+r);float hd=1.35-1.65*f;float d=p.y/${fH}-hd;
+   float ons=step(mix(1.,.47,clamp(uW.z,0.,1.)),h(p.xz*4.3+float(n)*8.1));float f=fract(t*sp+r);float hd=1.35-1.65*f;float d=p.y/${fH}-hd;
    if(d>=0.)v+=exp(-d*14.)*(d<.02?1.4:1.)*ons;
    float u=(f-.818)/.182;
    if(u>0.){float h2=h(p.xz*5.1+float(n)*3.3);float yb=(.15+.25*h2)*4.*u*(1.-u);v+=(exp(-u*6.)*step(p.y,.09)*1.5+exp(-sq((p.y-yb)/.04))*(1.-u)*.9)*ons;}}
-  v*=step(gk,uW.z)*cm*step(edge,p.y);vs+=v;cs+=col(.4)*v;}
+  v*=cm;vs+=v;cs+=col(.4)*v;}
  {float y1=p.y/${fH};float xc=.14*sin(y1*5.-t*.9)+.05*sin(y1*13.+t*1.7);
   float inS=smoothstep(.12,.05,abs(p.x-xc))*step(abs(p.z),.08);
   float ff=fract(y1*9.+t*5.4+.35*sin(y1*3.));float bead=ff<.16?1.:exp(-(ff-.16)*12.)*.45;
