@@ -85,10 +85,10 @@ void main(){
   float bead=.6+.4*step(.35,fract(d*28.-t*2.5));float br=smoothstep(.5,1.,d);
   float drop=step(.45*br,h(p.xz*11.+floor(t*8.+p.y*3.)*.37));
   float spray=step(.94,h(p.xz*9.+p.y*13.+floor(t*7.)))*smoothstep(R+.45,R-.05,length(p.xz))*br*.8;
-  v=(v*bead*drop+spray)*step(gk,uW.y);vs+=v;cs+=col(.5)*v;}
+  v=(v*bead*drop+spray)*smoothstep(gk,gk+.2,uW.y*1.2);vs+=v;cs+=col(.5)*v;}
  if(uW.z>.001){float v=0.;float edge=${fH}*(1.-smoothstep(0.,.6,uW.z))-.35*p.x*p.x;float cm=1.-smoothstep(1.,1.2,abs(p.x));
   for(int n=0;n<6;n++){float r=h(p.xz*7.3+float(n)*5.7);float sp=.3+.2*h(p.xz*3.9+float(n)*2.3);
-   float ons=step(mix(1.,.47,clamp(uW.z,0.,1.)),h(p.xz*4.3+float(n)*8.1));float f=fract(t*sp+r);float hd=1.35-1.65*f;float d=p.y/${fH}-hd;
+   float ons=smoothstep(mix(1.,.47,clamp(uW.z,0.,1.))-.12,mix(1.,.47,clamp(uW.z,0.,1.)),h(p.xz*4.3+float(n)*8.1));float f=fract(t*sp+r);float hd=1.35-1.65*f;float d=p.y/${fH}-hd;
    if(d>=0.)v+=exp(-d*14.)*(d<.02?1.4:1.)*ons;
    float u=(f-.818)/.182;
    if(u>0.){float h2=h(p.xz*5.1+float(n)*3.3);float yb=(.15+.25*h2)*4.*u*(1.-u);v+=(exp(-u*6.)*step(p.y,.09)*1.5+exp(-sq((p.y-yb)/.04))*(1.-u)*.9)*ons;}}
@@ -98,7 +98,7 @@ void main(){
   float ff=fract(y1*9.+uTM*5.4+.35*sin(y1*3.));float bead=ff<.16?1.:exp(-(ff-.16)*12.)*.45;
   float xc0=.14*sin(-uTM*.9)+.05*sin(uTM*1.7);float rs=length(vec2(p.x-xc0,p.z));
   float sp=step(.9,h(p.xz*9.+p.y*13.+floor(uTM*8.)))*smoothstep(.55,.05,rs)*smoothstep(.5,.0,p.y)*.9+step(.5,h(p.xz*3.+floor(uTM*5.4)))*smoothstep(.2,.0,rs)*step(p.y,.08)*1.2;
-  float v=(inS*bead+sp)*step(gk,uW.w);vs+=v;cs+=col(.6)*v;}
+  float v=(inS*bead+sp)*smoothstep(gk,gk+.2,uW.w*1.2);vs+=v;cs+=col(.6)*v;}
  {float rr=length(vec2(p.x,p.y-${fH}*.5));
   float R=max(uHR,.1);
   float prof=1.-smoothstep(R-.05,R+.03,rr);
@@ -221,7 +221,7 @@ let prev=performance.now();
   G+=((idleOn?1:0)-G)*(1-Math.exp(-dt*.8));
   AA+=((mode===1?1:0)-AA)*(1-Math.exp(-dt*1.2));AH+=((mode===2?1:0)-AH)*(1-Math.exp(-dt*1.2));
   const ka=((KN[1].ang%360)+360)%360;
-  for(let i=0;i<3;i++){let d=Math.abs(ka-i*120);d=Math.min(d,360-d);Wm[i]+=(Math.max(0,1-d/60)-Wm[i])*(1-Math.exp(-dt*10));}
+  for(let i=0;i<3;i++){let d=Math.abs(ka-i*120);d=Math.min(d,360-d);{const x=Math.max(0,1-d/95);Wm[i]+=(x*x*(3-2*x)-Wm[i])*(1-Math.exp(-dt*4));}}
   mat.uniforms.uW.value.set(Math.max(0,1-AA-AH)*G,AA*Wm[0],AA*Wm[1],AA*Wm[2]);mat.uniforms.uH.value=AH;
   {const u=ringT0<0?2:(now-ringT0)/2000;const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x);};
    const uf=ringDir>0?u:1-u;mat.uniforms.uRingR.value=uf*2.3;mat.uniforms.uRingA.value=u>1?0:sm(0,.06,uf)*(1-sm(.7,1,uf));}
