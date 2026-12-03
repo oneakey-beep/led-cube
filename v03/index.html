@@ -115,9 +115,9 @@ void main(){
  float R=uArea<.5?mix(.1,1.7,uArea*2.):mix(1.7,1.95,uArea*2.-1.);float mask=1.-smoothstep(R-.06,R,length(P0.xz));
  float v=uBase+vs*mask;vCol=c*v*uFade;
  vec4 mv=modelViewMatrix*vec4(P0,1.);
- gl_PointSize=max(uSize*uScale/-mv.z,3.)*2.4;
+ gl_PointSize=max(uSize*uScale/-mv.z,3.)*4.32;
  gl_Position=projectionMatrix*mv;}`;
-const fs=`varying vec3 vCol;void main(){vec2 pc=gl_PointCoord-.5;vec2 q=abs(pc*2.4)-vec2(.5,.5)+.12;float sd=length(max(q,0.))+min(max(q.x,q.y),0.)-.12;float a=1.-smoothstep(-.06,.06,sd);float vb=max(vCol.r,max(vCol.g,vCol.b));float g=exp(-dot(pc,pc)*16.)*vb;if(a<.01&&g<.01)discard;vec3 c=vCol*1.35*a+vec3(1.,.96,.88)*g*.63;gl_FragColor=vec4(c,min(1.,max(c.r,max(c.g,c.b))));}`;
+const fs=`varying vec3 vCol;void main(){vec2 pc=gl_PointCoord-.5;vec2 q=abs(pc*4.32)-vec2(.5,.5)+.12;float sd=length(max(q,0.))+min(max(q.x,q.y),0.)-.12;float a=1.-smoothstep(-.06,.06,sd);float vb=max(vCol.r,max(vCol.g,vCol.b));float g=exp(-dot(pc,pc)*16.)*vb;if(a<.01&&g<.01)discard;vec3 c=vCol*1.35*a+vec3(1.,.96,.88)*g*1.05;gl_FragColor=vec4(c,min(1.,max(c.r,max(c.g,c.b))));}`;
 const mat=new THREE.ShaderMaterial({vertexShader:vs,fragmentShader:fs,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneFactor,
  uniforms:{uTM:{value:0},uBase:{value:0},uTime:{value:0},uSize:{value:.02},uScale:{value:600},uSign:{value:0},uArea:{value:.5},uFade:{value:1},uRingR:{value:0},uRingA:{value:0},uH:{value:0},uHR:{value:.4},uW:{value:new THREE.Vector4(1,0,0,0)}}});
 
