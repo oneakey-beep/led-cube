@@ -227,7 +227,7 @@ function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);cam.asp
     cam.projectionMatrix.makePerspective(L,L+RL,B+TB,B,nr,cam.far);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
   }
   mat.uniforms.uScale.value=cam.projectionMatrix.elements[5]*h*renderer.getPixelRatio()/2;}
-function setImg(on){imgOn=on;document.body.classList.toggle('img',on);grid.visible=!on;box.visible=!on;shell.visible=!on;ctl.enabled=!on;updBlk();mat.uniforms.uBase.value=on?0:.012;pm.colorWrite=!on;
+function setImg(on){imgOn=on;document.body.classList.toggle('img',on);grid.visible=!on;box.visible=!on;shell.visible=!on;panel.position.z=on?.05:0;ctl.enabled=!on;updBlk();mat.uniforms.uBase.value=on?0:.012;pm.colorWrite=!on;
   if(on){cam.position.set(0,1.1,BD/2+DZ);ctl.target.set(0,1.1,0);cam.up.set(0,1,0);}
   resize();}
 addEventListener('resize',resize);$('envb').onclick=e=>{const on=!imgOn;e.target.classList.toggle('on',on);setImg(on);touch();};setImg(false);scene.traverse(o=>{if(o.renderOrder>=1)o.visible=false;});updBlk();
