@@ -81,17 +81,17 @@ const DIM=new THREE.Group();DIM.visible=false;scene.add(DIM);
  // Breite (lichte Weite) unter der Box
  
  // Höhe (lichte Höhe) links neben der Box
- const xh=-BW/2-.3;L([xh,0,zf],[xh,BH,zf]);L([xh-T,0,zf],[xh+T,0,zf]);L([xh-T,BH,zf],[xh+T,BH,zf]);
+ const xh=-BW/2-.4,yt=BH+.1;L([xh,-.3,zf],[xh,yt,zf]);L([xh-T,-.3,zf],[xh+T,-.3,zf]);L([xh-T,yt,zf],[xh+T,yt,zf]);
  // Tiefe rechts neben der Box (am Boden)
  const xd=BW/2+.3;L([xd,0,-BD/2],[xd,0,BD/2]);L([xd,-T,-BD/2],[xd,T,-BD/2]);L([xd,-T,BD/2],[xd,T,BD/2]);
  // Reglerhöhe: ab Bodenniveau (Unterkante Box, y=-0.3) bis Reglermitte (y=0.9 => 1,20 m)
  const xk=.52;L([xk,-.3,zf],[xk,.9,zf]);L([xk-T,-.3,zf],[xk+T,-.3,zf]);L([xk-T,.9,zf],[xk+T,.9,zf]);
  L([.2+.034,.9,zf],[xk,.9,zf]);
  const g=new THREE.BufferGeometry().setFromPoints(seg);const ls=new THREE.LineSegments(g,lm);DIM.add(ls);
- const wp=[[-BW/2,0,zf],[BW/2,0,zf],[-BW/2,-T,zf],[-BW/2,T,zf],[BW/2,-T,zf],[BW/2,T,zf]].map(a=>new THREE.Vector3(...a));const wl=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(wp),lm);window.DW=new THREE.Group();DW.position.y=BH+.3;DW.add(wl);DIM.add(DW);
- const lab=(t,x,y,z,w,par)=>{const c=document.createElement('canvas');c.width=512;c.height=128;const x2=c.getContext('2d');x2.fillStyle='rgba(8,10,14,.82)';const r=22;x2.beginPath();x2.moveTo(r,8);x2.arcTo(504,8,504,120,r);x2.arcTo(504,120,8,120,r);x2.arcTo(8,120,8,8,r);x2.arcTo(8,8,504,8,r);x2.fill();x2.fillStyle='#e8eaf0';x2.font='600 54px -apple-system,Helvetica,Arial,sans-serif';x2.textAlign='center';x2.textBaseline='middle';x2.fillText(t,256,66);
+ const HW=BW/2+.1,wp=[[-HW,0,zf],[HW,0,zf],[-HW,-T,zf],[-HW,T,zf],[HW,-T,zf],[HW,T,zf]].map(a=>new THREE.Vector3(...a));const wl=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(wp),lm);window.DW=new THREE.Group();DW.position.y=BH+.3;DW.add(wl);DIM.add(DW);
+ const lab=(t,x,y,z,w,par)=>{const c=document.createElement('canvas');c.width=512;c.height=128;const x2=c.getContext('2d');x2.fillStyle='rgba(8,10,14,.82)';const r=22;x2.beginPath();x2.moveTo(r,8);x2.arcTo(504,8,504,120,r);x2.arcTo(504,120,8,120,r);x2.arcTo(8,120,8,8,r);x2.arcTo(8,8,504,8,r);x2.fill();x2.fillStyle='#e8eaf0';let fs=54;do{x2.font='600 '+fs+'px -apple-system,Helvetica,Arial,sans-serif';fs-=2;}while(x2.measureText(t).width>460&&fs>20);x2.textAlign='center';x2.textBaseline='middle';x2.fillText(t,256,66);
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));sp.position.set(x,y,z);sp.scale.set(w,w/4,1);(par||DIM).add(sp);};
- lab('Breite 3,30 m',0,0,zf,.62,DW);lab('Höhe 2,40 m',xh,BH/2,zf,.58);lab('Tiefe 1,16 m',xd,.0,0,.56);lab('Regler 1,20 m',xk+.02,.3,zf,.6);
+ lab('Gesamtbreite 3,50 m',0,0,zf,.78,DW);lab('Gesamthöhe 2,80 m',xh,(yt-.3)/2,zf,.74);lab('Tiefe 1,16 m',xd,.0,0,.56);lab('Regler 1,20 m',xk+.02,.3,zf,.6);
 })();
 scene.add(shell);scene.add(panel);
 
