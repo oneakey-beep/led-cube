@@ -130,9 +130,9 @@ void main(){
  vec4 mv=modelViewMatrix*vec4(P0,1.);
  gl_PointSize=max(uSize*uScale/-mv.z,3.)*2.4;
  gl_Position=projectionMatrix*mv;}`;
-const fs=`varying vec3 vCol;void main(){vec2 pc=gl_PointCoord-.5;vec2 q=abs(pc*2.4)-vec2(.5,.5)+.12;float sd=length(max(q,0.))+min(max(q.x,q.y),0.)-.12;float a=1.-smoothstep(-.06,.06,sd);float vb=max(vCol.r,max(vCol.g,vCol.b));float g=exp(-dot(pc,pc)*16.)*vb;if(a<.01&&g<.01)discard;vec3 c=vCol*1.35*a+vec3(1.,.96,.88)*g*.63;gl_FragColor=vec4(c,min(1.,max(c.r,max(c.g,c.b))));}`;
+const fs=`varying vec3 vCol;uniform float uCore;void main(){vec2 pc=gl_PointCoord-.5;vec2 q=abs(pc*2.4/uCore)-vec2(.5,.5)+.12;float sd=length(max(q,0.))+min(max(q.x,q.y),0.)-.12;float a=1.-smoothstep(-.06,.06,sd);float vb=max(vCol.r,max(vCol.g,vCol.b));float g=exp(-dot(pc,pc)*16.)*vb;if(a<.01&&g<.01)discard;vec3 c=vCol*1.35*a+vec3(1.,.96,.88)*g*.63;gl_FragColor=vec4(c,min(1.,max(c.r,max(c.g,c.b))));}`;
 const mat=new THREE.ShaderMaterial({vertexShader:vs,fragmentShader:fs,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneFactor,
- uniforms:{uZ0:{value:0},uFN:{value:5},uTM:{value:0},uBase:{value:0},uTime:{value:0},uSize:{value:.026},uScale:{value:600},uSign:{value:0},uArea:{value:.5},uFade:{value:1},uRingR:{value:0},uRingA:{value:0},uH:{value:0},uHR:{value:.4},uW:{value:new THREE.Vector4(1,0,0,0)}}});
+ uniforms:{uZ0:{value:0},uFN:{value:5},uTM:{value:0},uBase:{value:0},uTime:{value:0},uSize:{value:.026},uCore:{value:.42},uScale:{value:600},uSign:{value:0},uArea:{value:.5},uFade:{value:1},uRingR:{value:0},uRingA:{value:0},uH:{value:0},uHR:{value:.4},uW:{value:new THREE.Vector4(1,0,0,0)}}});
 
 (function build(){
   const g=new THREE.BufferGeometry();GEO=g;
@@ -165,7 +165,7 @@ let TM=0;let mode=0,last=performance.now(),speed=1,T=0;let AA=0,AH=0,G=1,idleOn=
 const touch=()=>{last=performance.now();};
 ctl.addEventListener('start',touch);ctl.addEventListener('end',touch);
 const $=id=>document.getElementById(id);
-$('real').onclick=()=>{const o=$('real').classList.toggle('on');mat.uniforms.uSize.value=o?.011:.026;touch();};mat.uniforms.uSize.value=.011;$('r1').onclick=()=>{buildStrings(1);touch();};$('r2').onclick=()=>{buildStrings(2);touch();};buildStrings(1);
+$('real').onclick=()=>{const o=$('real').classList.toggle('on');mat.uniforms.uCore.value=o?.42:1;touch();};$('r1').onclick=()=>{buildStrings(1);touch();};$('r2').onclick=()=>{buildStrings(2);touch();};buildStrings(1);
 $('strings').onclick=e=>{lines.visible=!lines.visible;e.target.classList.toggle('on',lines.visible);touch();};
 $('mirror').onclick=e=>{const on=!e.target.classList.contains('on');e.target.classList.toggle('on',on);scene.traverse(o=>{if(o.renderOrder>=1)o.visible=on;});updBlk();touch();};
 // Drehregler: Temperatur (±90°, Farbe) · Auswahl (360°, 3 Rasterpunkte = Animation) · Handbrause (±90°, Kreisgröße)
