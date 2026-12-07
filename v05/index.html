@@ -156,7 +156,7 @@ function buildStrings(rows){
   GEO.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));LNG.setAttribute('position',new THREE.Float32BufferAttribute(ln,3));
   mat.uniforms.uZ0.value=-(R-1)/2*LP;mat.uniforms.uFN.value=R-1;
   while(CAB.children.length)CAB.remove(CAB.children[0]);
-  for(let c=0;c<NCAB;c++)for(let q=0;q<rows;q++){const m=new THREE.Mesh(cabG,cabM);m.position.set((c-(NCAB-1)/2)*.5,BH+.112,(q-(rows-1)/2)*.5);CAB.add(m);const l=new THREE.LineSegments(new THREE.EdgesGeometry(cabG),cabE);l.position.copy(m.position);CAB.add(l);}
+  for(let c=0;c<NCAB;c++)for(let q=0;q<rows;q++){const m=new THREE.Mesh(cabG,cabM);m.position.set((c-(NCAB-1)/2)*.5,BH-.016,(q-(rows-1)/2)*.5);CAB.add(m);const l=new THREE.LineSegments(new THREE.EdgesGeometry(cabG),cabE);l.position.copy(m.position);CAB.add(l);}
   document.getElementById('info').textContent=`${NX*R} Strings (${NX}×${R}) · ${NX*R*LEDS} LEDs · ${NCAB*rows} Cabinets 500×500 · Pitch 83,3 mm · ${BW}×${BH}×${BD} m`;
   const a=document.getElementById('r1'),b=document.getElementById('r2');if(a&&b){a.classList.toggle('on',rows===1);b.classList.toggle('on',rows===2);}
 }
