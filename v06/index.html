@@ -147,7 +147,7 @@ void main(){
   v*=prof*(.5+.5*ri/max(uFN,1.))*uH;vs+=v;cs+=col(.55+.4*prof)*v;}
  {float rr=length(vec2(P0.x,p.y-${fH}*.5));float v=0.;for(int k=0;k<3;k++){float rc=uRingR-float(k)*.24;v+=.4*(k==0?1.:(k==1?.8:.64))*exp(-sq((rr-rc)/.06))*step(-.05,rc);}v*=uRingA*(1.-.9*clamp((${fD}-P0.z)/${BD.toFixed(3)},0.,1.));vs+=v;cs+=col(.9)*v;}
  vec3 c=mix(col(.3),cs/max(vs,.0001),smoothstep(0.,.02,vs));
- float tk=h(P0.xz*5.3+P0.y*11.7+3.1);float sa=abs(uSign);float xs=uSign<0.?P0.x:-P0.x;float fw=${fW}*.6;float fr=mix(${fW}+fw,-${fW},sa);float tn=step(tk,.2)*smoothstep(fr-fw,fr,xs);
+ float tk=h(P0.xz*5.3+P0.y*11.7+3.1);float sa=abs(uSign);float xs=uSign<0.?P0.x:-P0.x;float fw=${fW}*.6;float fr=mix(${fW}+fw,-${fW},sa);float tn=step(tk,.4)*smoothstep(fr-fw,fr,xs);
  c=mix(c*(1.+.55*uSign),uSign<0.?vec3(1.,.1,.08):vec3(.12,.38,1.),tn);
  float R=uArea<.5?mix(.1,1.7,uArea*2.):mix(1.7,1.95,uArea*2.-1.);float mask=1.-smoothstep(R-.06,R,length(P0.xz));
  float v=uBase+vs*mask;float dz=clamp((P0.z+${BD/2})/${BD},0.,1.);float rd=mix(1.,.38+.62*dz,uReal);float tw=1.+uReal*.12*sin(uTime*2.3+h(P0.xz*7.1+P0.y)*40.);vCol=c*v*uFade*rd*tw;
