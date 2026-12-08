@@ -106,7 +106,9 @@ function updBlk(){blk.visible=!imgOn;}
 
 const vs=`
 uniform float uReal,uP;uniform float uZ0,uFN,uTM,uTime,uSize,uScale,uSign,uArea,uFade,uRingR,uRingA,uH,uHR,uBase;uniform vec4 uW;varying vec3 vCol;
-vec3 col(float k){return vec3(1.,.78,.30);}
+vec3 col(float k){float s=.5+.5*sin(position.x*1.1+position.y*.9-uTime*.22+k*2.)*cos(position.y*1.3-position.x*.6+uTime*.17);s=clamp(s+.25*sin(position.x*2.1-position.y*1.7+uTime*.31),0.,1.);
+ vec3 c0=vec3(.72,.30,.08),c1=vec3(.96,.62,.30),c2=vec3(1.,.80,.56),c3=vec3(.88,.88,.72),c4=vec3(.62,.76,.66);
+ return s<.25?mix(c0,c1,s*4.):s<.5?mix(c1,c2,(s-.25)*4.):s<.75?mix(c2,c3,(s-.5)*4.):mix(c3,c4,(s-.75)*4.);}
 float sq(float x){return x*x;}
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float surf(vec2 q,float t){q+=.35*vec2(sin(q.y*1.7+t*.6),cos(q.x*1.5-t*.5));return .5*sin(q.x*.9+t*.35)+.55*sin(q.x*1.6+t*.8)+.4*sin(q.y*2.1-t*.65+q.x*.7)+.3*sin((q.x+q.y)*2.7+t*1.1)+.2*sin(q.x*4.1-q.y*3.3-t*1.5);}
@@ -123,14 +125,14 @@ void main(){
   v=(v*bead*drop+spray)*step(gk,uW.y);vs+=v;cs+=col(.5)*v;}
  if(uW.z>.001){float v=0.;float edge=${fH}*(1.-smoothstep(0.,.6,uW.z))-.35*p.x*p.x;float cm=1.-smoothstep(1.,1.2,abs(p.x));
   for(int n=0;n<6;n++){float r=h(p.xz*7.3+float(n)*5.7);float sp=.3+.2*h(p.xz*3.9+float(n)*2.3);
-   float ons=step(mix(1.,.47,clamp(uW.z,0.,1.)),h(p.xz*4.3+float(n)*8.1));float f=fract(t*sp+r);float hd=1.35-1.65*f;float d=p.y/${fH}-hd;
+   float ons=step(mix(1.,.63,clamp(uW.z,0.,1.)),h(p.xz*4.3+float(n)*8.1));float f=fract(t*sp+r);float hd=1.35-1.65*f;float d=p.y/${fH}-hd;
    if(d>=0.)v+=exp(-d*14.)*(d<.02?1.4:1.)*ons;
    float u=(f-.818)/.182;
    if(u>0.){float h2=h(p.xz*5.1+float(n)*3.3);float yb=(.15+.25*h2)*4.*u*(1.-u);v+=(exp(-u*6.)*step(p.y,.09)*1.5+exp(-sq((p.y-yb)/.04))*(1.-u)*.9)*ons;}}
   v*=cm;vs+=v;cs+=col(.4)*v;}
  if(uW.w>.001){float y1=p.y/${fH};float xc=.14*sin(y1*5.-uTM*.9)+.05*sin(y1*13.+uTM*1.7);
   float inS=smoothstep(.15,.07,length(vec2(p.x-xc,p.z)));
-  float ff=fract(y1*9.+uTM*5.4+.35*sin(y1*3.));float bead=ff<.16?1.:exp(-(ff-.16)*12.)*.45;
+  float ff=fract(y1*13.+uTM*7.8+.35*sin(y1*3.));float bead=ff<.16?1.:exp(-(ff-.16)*12.)*.45;
   float xc0=.14*sin(-uTM*.9)+.05*sin(uTM*1.7);float rs=length(vec2(p.x-xc0,p.z));
   float sp=step(.9,h(p.xz*9.+p.y*13.+floor(uTM*8.)))*smoothstep(.55,.05,rs)*smoothstep(.5,.0,p.y)*.9+step(.5,h(p.xz*3.+floor(uTM*5.4)))*smoothstep(.2,.0,rs)*step(p.y,.08)*1.2;
   float v=(inS*bead+sp)*step(gk,uW.w);vs+=v;cs+=col(.6)*v;}
@@ -176,7 +178,7 @@ function buildStrings(rows){
   ROWS=rows;const R=rows*NN,pos=[],ln=[],X0=-(NX-1)*LP/2;
   for(let i=0;i<NX;i++)for(let k=0;k<R;k++){const x=X0+i*LP,z=(k-(R-1)/2)*LP;ln.push(x,BH,z,x,0,z);for(let j=0;j<LEDS;j++)pos.push(x,BH-(j+.5)*LP,z);}
   GEO.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));LNG.setAttribute('position',new THREE.Float32BufferAttribute(ln,3));
-  mat.uniforms.uZ0.value=-(R-1)/2*LP;mat.uniforms.uFN.value=R-1;mat.uniforms.uP.value=LP;mat.uniforms.uSize.value=.026*LP/.083;
+  mat.uniforms.uZ0.value=-(R-1)/2*LP;mat.uniforms.uFN.value=R-1;mat.uniforms.uP.value=LP;mat.uniforms.uSize.value=.026*.041/.083;
   while(CAB.children.length)CAB.remove(CAB.children[0]);
   for(let c=0;c<NCAB;c++)for(let q=0;q<rows;q++){const m=new THREE.Mesh(cabG,cabM);m.position.set((c-(NCAB-1)/2)*.5,BH-.016,(q-(rows-1)/2)*.5);CAB.add(m);const l=new THREE.LineSegments(new THREE.EdgesGeometry(cabG),cabE);l.position.copy(m.position);CAB.add(l);}
   document.getElementById('info').textContent=`${NX*R} Strings (${NX}×${R}) · ${LEDS} LEDs/String · ${NX*R*LEDS} LEDs · ${NCAB*rows} Cabinets 500×500 · ${NN}×${NN} Strings/Cabinet · Pitch ${Math.round(LP*1000)} mm · ${BW}×${BH}×${BD} m`;
